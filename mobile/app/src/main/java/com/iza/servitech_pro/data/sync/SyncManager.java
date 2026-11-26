@@ -17,6 +17,7 @@ import com.iza.servitech_pro.data.local.entity.RegistroEntity;
 import com.iza.servitech_pro.data.local.entity.SyncQueueItem;
 import com.iza.servitech_pro.data.remote.RetrofitClient;
 import com.iza.servitech_pro.data.remote.api.SyncApiService;
+import com.iza.servitech_pro.data.remote.dto.PerfilDto;
 import com.iza.servitech_pro.data.remote.dto.SyncDto;
 import com.iza.servitech_pro.data.repository.SecurePrefs;
 
@@ -224,6 +225,7 @@ public class SyncManager {
         SyncApiService api = RetrofitClient.getSyncApi();
         try {
             if (empujar(api, auth, res)) {
+                enviarPasswordPendiente(res);
                 recibir(api, auth, res);
             }
         } catch (IOException e) {
@@ -401,6 +403,46 @@ public class SyncManager {
             case "ORDEN": db.ordenDao().marcarSincronizado(id, localTs); break;
             case "REGISTRO": db.registroDao().marcarSincronizado(id, localTs); break;
             default: break;
+        }
+    }
+
+    // Cambio de contraseña hecho sin conexión: se envía cuando hay red.
+    // El servidor verifica la contraseña actual; si no coincide, se avisa al usuario.
+    private void enviarPasswordPendiente(SyncResultado res) {
+        String[] p = SecurePrefs.leerPasswordPendiente(app);
+        if (p == null) {
+            return;
+        }
+        PerfilDto.Password body = new PerfilDto.Password();
+        body.actual = p[0];
+        body.nueva = p[1];
+        try {
+            Response<Void> r = RetrofitClient.getPerfilApi(app).cambiarPassword(body).execute();
+            if (r.isSuccessful()) {
+                SecurePrefs.borrarPasswordPendiente(app);
+                SecurePrefs.borrarErrorPassword(app);
+                if (SecurePrefs.hayCredenciales(app)) { // la contraseña recordada pasa a ser la nueva
+                    SecurePrefs.guardarCredenciales(app, SecurePrefs.leerUsuarioRecordado(app), p[1]);
+                }
+                res.passwordAplicada = true;
+            } else if (r.code() == 400) {
+                String msg = "Datos inválidos";
+                try {
+                    if (r.errorBody() != null) {
+                        String s = r.errorBody().string();
+                        if (!s.isEmpty()) {
+                            msg = s;
+                        }
+                    }
+                } catch (IOException ignorada) {
+                }
+                SecurePrefs.borrarPasswordPendiente(app);
+                SecurePrefs.guardarErrorPassword(app, msg);
+                res.errorPassword = msg;
+            }
+            // 401: la sesión venció (lo detecta el paso siguiente). Otros errores: se reintenta luego.
+        } catch (IOException e) {
+            // sin conexión con el servidor: el cambio sigue pendiente
         }
     }
 

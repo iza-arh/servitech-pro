@@ -225,8 +225,7 @@
             app:boxCornerRadiusTopStart="10dp"
             app:boxStrokeColor="@color/login_borde_campo"
             app:endIconMode="password_toggle"
-            app:layout_constraintBottom_toTopOf="@+id/layoutErrorMessage"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/cbRecordar"            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tilPassword"
             app:startIconDrawable="@drawable/ic_lock"
@@ -240,6 +239,20 @@
                 android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cbRecordar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/login_recordar"
+            android:textColor="@color/sv_text_secondary"
+            android:textSize="13sp"
+            app:buttonIconTint="@color/sv_on_primary"
+            app:buttonTint="@color/sv_primary"
+            app:layout_constraintBottom_toTopOf="@+id/layoutErrorMessage"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tilConfirmPassword" />
+
         <!-- Mensaje de error: oculto hasta que el login falle -->
         <LinearLayout
             android:id="@+id/layoutErrorMessage"
@@ -252,7 +265,7 @@
             app:layout_constraintBottom_toTopOf="@+id/btnLogin"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tilConfirmPassword">
+            app:layout_constraintTop_toBottomOf="@+id/cbRecordar">
 
             <ImageView
                 android:layout_width="16dp"

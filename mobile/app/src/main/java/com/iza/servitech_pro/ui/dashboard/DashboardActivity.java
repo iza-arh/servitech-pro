@@ -20,6 +20,7 @@ import com.iza.servitech_pro.ui.login.LoginActivity;
 import com.iza.servitech_pro.ui.ordenes.OrdenesActivity;
 import com.iza.servitech_pro.ui.taller.TallerActivity;
 import com.iza.servitech_pro.ui.usuarios.UsuariosActivity;
+import com.iza.servitech_pro.ui.perfil.PerfilActivity;
 
 public class DashboardActivity extends AppCompatActivity {
 
@@ -82,6 +83,9 @@ public class DashboardActivity extends AppCompatActivity {
         findViewById(R.id.btnMenu).setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(this, v);
             menu.getMenu().add(0, 1, 0, R.string.menu_ubicacion);
+            if ("CLIENTE".equals(SecurePrefs.leerRol(this))) {
+                menu.getMenu().add(0, 5, 0, R.string.menu_perfil);
+            }
             if ("ADMIN".equals(SecurePrefs.leerRol(this))) {
                 menu.getMenu().add(0, 2, 1, R.string.menu_usuarios);
             }
@@ -102,6 +106,9 @@ public class DashboardActivity extends AppCompatActivity {
                         return true;
                     case 4:
                         cerrarSesion();
+                        return true;
+                    case 5:
+                        startActivity(new Intent(this, PerfilActivity.class));
                         return true;
                     default:
                         return false;
@@ -130,7 +137,8 @@ public class DashboardActivity extends AppCompatActivity {
     // Avisa si hay cambios sin enviar, porque al salir se borran los datos locales
     private void cerrarSesion() {
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            int pendientes = AppDatabase.getInstance(this).syncQueueDao().getPendientes().size();
+            int pendientes = AppDatabase.getInstance(this).syncQueueDao().getPendientes().size()
+                    + (SecurePrefs.hayPasswordPendiente(this) ? 1 : 0);
             runOnUiThread(() -> confirmarCierre(pendientes));
         });
     }
@@ -150,6 +158,8 @@ public class DashboardActivity extends AppCompatActivity {
     private void ejecutarCierre() {
         SecurePrefs.cerrarSesion(this);
         getSharedPreferences("app_estado", MODE_PRIVATE).edit().clear().apply();
+        SecurePrefs.borrarPasswordPendiente(this);
+        SecurePrefs.borrarErrorPassword(this);
         getSharedPreferences("tecnicos_cache", MODE_PRIVATE).edit().clear().apply();
         AppDatabase.databaseWriteExecutor.execute(() -> {
             AppDatabase.getInstance(this).clearAllTables();

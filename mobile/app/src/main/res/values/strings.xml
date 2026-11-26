@@ -197,4 +197,38 @@
     <string name="des_item_catalogo">Descripción</string>
     <string name="btn_eliminar">Eliminar</string>
     <string name="btn_editar">Editar</string>
+
+    <string name="login_recordar">Recordar usuario y contraseña</string>
+
+    <string name="menu_perfil">Mi perfil</string>
+    <string name="perfil_titulo">Mi perfil</string>
+    <string name="perfil_datos">Datos personales</string>
+    <string name="perfil_nombre">Nombre completo</string>
+    <string name="perfil_telefono">Teléfono</string>
+    <string name="perfil_correo">Correo electrónico</string>
+    <string name="perfil_direccion">Dirección</string>
+    <string name="perfil_guardar">Guardar cambios</string>
+    <string name="perfil_actualizado">Datos actualizados</string>
+    <string name="perfil_err_nombre">Escribe tu nombre completo (2 a 100 caracteres)</string>
+    <string name="perfil_err_telefono">Teléfono no válido (7 a 20 dígitos; puede incluir +, espacios, guiones o paréntesis)</string>
+    <string name="perfil_err_correo">Correo electrónico no válido</string>
+    <string name="perfil_err_direccion">Máximo 255 caracteres</string>
+    <string name="perfil_password_titulo">Cambiar contraseña</string>
+    <string name="perfil_password_actual">Contraseña actual</string>
+    <string name="perfil_password_nueva">Contraseña nueva</string>
+    <string name="perfil_password_confirmar">Confirmar contraseña nueva</string>
+    <string name="perfil_password_boton">Cambiar contraseña</string>
+    <string name="perfil_err_actual">Escribe tu contraseña actual</string>
+    <string name="perfil_err_nueva">Debe tener entre 8 y 72 caracteres</string>
+    <string name="perfil_err_confirmar">Las contraseñas no coinciden</string>
+    <string name="perfil_password_ok">Contraseña actualizada</string>
+    <string name="perfil_sin_conexion">Sin conexión con el servidor. Intenta de nuevo con internet.</string>
+
+    <string name="perfil_guardado_local">Guardado en tu teléfono. Se enviará cuando haya conexión.</string>
+    <string name="perfil_sin_datos">Aún no se descargaron tus datos. Conéctate a internet una vez para cargarlos.</string>
+    <string name="perfil_password_pendiente">Cambio de contraseña pendiente: se enviará cuando haya conexión. Mientras tanto, usa tu contraseña anterior para iniciar sesión.</string>
+    <string name="perfil_password_error">No se pudo cambiar la contraseña: %s (toca para ocultar)</string>
+    <string name="perfil_password_ya_pendiente">Ya tienes un cambio de contraseña pendiente de enviar.</string>
+    <string name="perfil_password_en_espera">Sin conexión: tu contraseña se cambiará cuando haya internet.</string>
+
 </resources>

@@ -27,13 +27,15 @@ public class SyncController {
     private final CatalogoController catalogo;
     private final OrdenTrabajoController ordenes;
     private final RegistroOrdenController registros;
+    private final PerfilController perfil;
 
     public SyncController(ClienteController clientes, CatalogoController catalogo,
-            OrdenTrabajoController ordenes, RegistroOrdenController registros) {
+            OrdenTrabajoController ordenes, RegistroOrdenController registros, PerfilController perfil) {
         this.clientes = clientes;
         this.catalogo = catalogo;
         this.ordenes = ordenes;
         this.registros = registros;
+        this.perfil = perfil;
     }
 
     private static int prioridad(String entidad) {
@@ -66,7 +68,7 @@ public class SyncController {
             return ResponseEntity.badRequest().body("Máximo " + MAX_ITEMS + " items por solicitud");
         }
         boolean admin = tieneRol(auth, "ROLE_ADMIN");
-        if (!admin && !tieneRol(auth, "ROLE_TECNICO")) {
+        if (!admin && !tieneRol(auth, "ROLE_TECNICO") && !tieneRol(auth, "ROLE_CLIENTE")) {
             return ResponseEntity.status(403).body("Rol no permitido");
         }
 
@@ -129,9 +131,19 @@ public class SyncController {
             return ResponseEntity.badRequest().body("Item incompleto");
         }
         boolean borrar = "DELETE".equals(it.operacion);
+        // Un cliente solo puede enviar la actualización de su propia ficha
+        if (tieneRol(auth, "ROLE_CLIENTE") && (!"CLIENTE".equals(it.entidad) || borrar)) {
+            return ResponseEntity.status(403).body("Un cliente solo puede actualizar sus propios datos");
+        }
 
         switch (it.entidad) {
             case "CLIENTE":
+                if (tieneRol(auth, "ROLE_CLIENTE")) {
+                    if (it.cliente == null) {
+                        return ResponseEntity.badRequest().body("Falta cliente");
+                    }
+                    return perfil.actualizarDesdeSync(it.id, it.cliente, auth);
+                }
                 if (!admin)
                     return ResponseEntity.status(403).body("Solo administrador");
                 if (borrar || it.cliente == null)

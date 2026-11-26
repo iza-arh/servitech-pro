@@ -43,6 +43,8 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputLayout tilNombre;
     private EditText etNombre;
 
+    private android.widget.CheckBox cbRecordar;
+
 
 
     @Override
@@ -76,7 +78,17 @@ public class LoginActivity extends AppCompatActivity {
 
         btnModoLogin.setOnClickListener(v -> cambiarModo(false));
         btnModoRegistro.setOnClickListener(v -> cambiarModo(true));
+        cbRecordar = findViewById(R.id.cbRecordar);
         cambiarModo(false); // arranca en modo login
+
+        // Si hay credenciales recordadas (cifradas con el Keystore), se rellenan los campos
+        String usuarioRecordado = SecurePrefs.leerUsuarioRecordado(this);
+        String passwordRecordada = SecurePrefs.leerPasswordRecordada(this);
+        if (usuarioRecordado != null && passwordRecordada != null) {
+            etUsername.setText(usuarioRecordado);
+            etPassword.setText(passwordRecordada);
+            cbRecordar.setChecked(true);
+        }
 
         // El mismo botón ejecuta login o registro según el modo actual
         btnLogin.setOnClickListener(v -> {
@@ -108,8 +120,20 @@ public class LoginActivity extends AppCompatActivity {
                     String nombre = response.body().getNombre();
                     // Guarda el token cifrado con el Keystore de Android
                     SecurePrefs.guardarSesion(LoginActivity.this, response.body().getToken(), rol);
+                    if (cbRecordar.isChecked()) {
+                        SecurePrefs.guardarCredenciales(LoginActivity.this,
+                                request.getUsername(), request.getPassword());
+                    } else {
+                        SecurePrefs.borrarCredenciales(LoginActivity.this);
+                    }
                     abrirSesion(request.getUsername(), nombre, rol);
                 } else if (response.code() == 401) {
+                    // Si la contraseña recordada ya no es válida (se cambió en otro lado), se olvida
+                    if (request.getPassword().equals(SecurePrefs.leerPasswordRecordada(LoginActivity.this))) {
+                        SecurePrefs.borrarCredenciales(LoginActivity.this);
+                        etPassword.setText("");
+                        cbRecordar.setChecked(false);
+                    }
                     mostrarError(getString(R.string.login_error_credenciales));
                 } else {
                   mostrarError("Error del servidor (" + response.code() + ")");
@@ -147,6 +171,8 @@ public class LoginActivity extends AppCompatActivity {
 
     // Cambia entre modo login y modo registro sin abrir otra pantalla
     private void cambiarModo(boolean registro) {
+        boolean cambio = (registro != modoRegistro);
+
         modoRegistro = registro;
         // Marca el segmento activo (el fondo blanco depende del estado "selected")
         btnModoLogin.setSelected(!registro);
@@ -155,7 +181,25 @@ public class LoginActivity extends AppCompatActivity {
         layoutErrorMessage.setVisibility(View.GONE);
         tilConfirmPassword.setVisibility(registro ? View.VISIBLE : View.GONE);
         tilNombre.setVisibility(registro ? View.VISIBLE : View.GONE);
+        cbRecordar.setVisibility(registro ? View.GONE : View.VISIBLE);
         btnLogin.setText(registro ? R.string.login_boton_registro : R.string.login_boton);
+
+        if (cambio) {
+            if (registro) {
+                // El registro empieza con los campos vacíos (no se mezcla con lo recordado)
+                etNombre.setText("");
+                etUsername.setText("");
+                etPassword.setText("");
+                etConfirmPassword.setText("");
+            } else {
+                String u = SecurePrefs.leerUsuarioRecordado(this);
+                String p = SecurePrefs.leerPasswordRecordada(this);
+                boolean hay = u != null && p != null;
+                etUsername.setText(hay ? u : "");
+                etPassword.setText(hay ? p : "");
+                cbRecordar.setChecked(hay);
+            }
+        }
     }
 
     private void intentarRegistro() {
@@ -195,10 +239,10 @@ public class LoginActivity extends AppCompatActivity {
                 if (response.isSuccessful()) { // 201
                     Toast.makeText(LoginActivity.this,
                             "Cuenta creada. Inicia sesión", Toast.LENGTH_SHORT).show();
-                    etNombre.setText("");
-                    etPassword.setText("");
-                    etConfirmPassword.setText("");
                     cambiarModo(false); // vuelve al modo login
+                    etUsername.setText(usuario); // deja listo el usuario recién creado
+                    etPassword.setText("");
+                    cbRecordar.setChecked(false);
                 } else if (response.code() == 409) {
                     mostrarError("Ese usuario ya está registrado");
                 } else if (response.code() == 400) {
@@ -240,6 +284,8 @@ public class LoginActivity extends AppCompatActivity {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             if (cambio) {
                 AppDatabase.getInstance(getApplicationContext()).clearAllTables();
+                SecurePrefs.borrarPasswordPendiente(getApplicationContext());
+                SecurePrefs.borrarErrorPassword(getApplicationContext());
             }
             runOnUiThread(() -> {
                 SyncManager.getInstance(this).reiniciar();

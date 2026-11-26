@@ -16,8 +16,9 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 //
 import com.iza.servitech_pro.data.remote.api.UsuarioAdminApiService;
+import com.iza.servitech_pro.data.remote.api.PerfilApiService;
 public class RetrofitClient {
-    private static final String BASE_URL = "http://192.168.9.106:8080/";
+    private static final String BASE_URL = "http://192.168.1.94:8080/";
     private static Retrofit retrofit;
     private static Retrofit retrofitConToken;
     private static Retrofit retrofitSync;
@@ -85,5 +86,9 @@ public class RetrofitClient {
 
     public static UsuarioAdminApiService getAdminApi(Context context) {
         return conToken(context).create(UsuarioAdminApiService.class);
+    }
+
+    public static PerfilApiService getPerfilApi(Context context) {
+        return conToken(context).create(PerfilApiService.class);
     }
 }
