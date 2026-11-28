@@ -79,9 +79,6 @@ public class SyncManager {
         }
     };
 
-    // SOLO PRUEBAS: simula que no hay servidor
-    public volatile boolean simularSinRed = false;
-
     private SyncManager(Context app) {
         this.app = app;
         this.db = AppDatabase.getInstance(app);
@@ -211,10 +208,6 @@ public class SyncManager {
 
     private SyncResultado ejecutar() {
         SyncResultado res = new SyncResultado();
-        if (simularSinRed) {
-            res.error = "Sin conexión (simulada)";
-            return res;
-        }
         String token = SecurePrefs.leerToken(app);
         if (token == null) {
             res.sesionExpirada = true;

@@ -5,11 +5,18 @@ val localProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+val prodUrl = "https://servitechpro.duckdns.org/"
+val devUrl = localProps.getProperty("DEV_BASE_URL", "http://10.0.2.2:8080/")
+
 plugins {
     alias(libs.plugins.android.application)
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "com.iza.servitech_pro"
     compileSdk {
         version = release(36) {
@@ -28,17 +35,19 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "BASE_URL", "\"$devUrl\"")
+            manifestPlaceholders["usesCleartext"] = "true"
+        }
         release {
+            buildConfigField("String", "BASE_URL", "\"$prodUrl\"")
+            manifestPlaceholders["usesCleartext"] = "false"
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
